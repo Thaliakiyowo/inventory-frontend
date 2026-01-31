@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Inventory Management</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --sidebar-width: 250px;
+        --header-height: 60px;
+      }
+
+      body {
+        background-color: #f8f9fc;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      /* Sidebar Styles */
+      #sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-width);
+        height: 100vh;
+        background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+        color: white;
+        transition: all 0.3s;
+        z-index: 1000;
+        overflow-y: auto;
+      }
+
+      #sidebar.toggled {
+        margin-left: calc(-1 * var(--sidebar-width));
+      }
+
+      .sidebar-brand {
+        padding: 20px;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .nav-menu {
+        padding: 20px 0;
+      }
+
+      .nav-item {
+        padding: 12px 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border-left: 3px solid transparent;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-left-color: white;
+      }
+
+      .nav-item i {
+        width: 30px;
+        margin-right: 10px;
+      }
+
+      /* Main Content */
+      #content-wrapper {
+        margin-left: var(--sidebar-width);
+        transition: all 0.3s;
+        min-height: 100vh;
+      }
+
+      #content-wrapper.expanded {
+        margin-left: 0;
+      }
+
+      /* Header */
+      .top-bar {
+        height: var(--header-height);
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        padding: 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .menu-toggle {
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #5a5c69;
+      }
+
+      /* Content Area */
+      .content {
+        padding: 30px;
+      }
+
+      /* Cards */
+      .stat-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .stat-card .card-body {
+        padding: 20px;
+      }
+
+      .stat-icon {
+        font-size: 2rem;
+        opacity: 0.3;
+      }
+
+      .card-primary {
+        border-left: 4px solid #4e73df;
+      }
+
+      .card-success {
+        border-left: 4px solid #1cc88a;
+      }
+
+      .card-info {
+        border-left: 4px solid #36b9cc;
+      }
+
+      .card-warning {
+        border-left: 4px solid #f6c23e;
+      }
+
+      /* Tables */
+      .table-container {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Buttons */
+      .btn-custom {
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 500;
+      }
+
+      /* Modal */
+      .modal-content {
+        border-radius: 15px;
+        border: none;
+      }
+
+      .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px 15px 0 0;
+      }
+
+      /* Category Card */
+      .category-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 15px;
+        transition: transform 0.3s;
+      }
+
+      .category-card:hover {
+        transform: translateY(-3px);
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        #sidebar {
+          margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        #sidebar.toggled {
+          margin-left: 0;
+        }
+
+        #content-wrapper {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="sidebar-brand">
+        <i class="fas fa-boxes"></i>
+        <div>Inventory System</div>
+      </div>
+      <div class="nav-menu">
+        <div class="nav-item active" data-page="overview">
+          <i class="fas fa-fw fa-tachometer-alt"></i>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-page="categories">
+          <i class="fas fa-fw fa-folder"></i>
+          <span>Categories</span>
+        </div>
+        <div class="nav-item" data-page="items">
+          <i class="fas fa-fw fa-box"></i>
+          <span>Items</span>
+        </div>
+        <hr style="border-color: rgba(255, 255, 255, 0.2)" />
+        <div class="nav-item" id="logoutBtn">
+          <i class="fas fa-fw fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div>
+          <span class="menu-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+          </span>
+        </div>
+        <div class="d-flex align-items-center">
+          <div class="me-3">
+            <i class="fas fa-user-circle fa-2x text-secondary"></i>
+          </div>
+          <div>
+            <div class="fw-bold user-name">Loading...</div>
+            <small class="text-muted">Administrator</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="content" id="mainContent">
+        <!-- Overview Page -->
+        <div id="overviewPage">
+          <h1 class="h3 mb-4 text-gray-800">Dashboard Overview</h1>
+
+          <!-- Statistics Cards -->
+          <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card stat-card card-primary">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col">
+                      <div
+                        class="text-xs font-weight-bold text-primary text-uppercase mb-1"
+                      >
+                        Total Categories
+                      </div>
+                      <div
+                        class="h5 mb-0 font-weight-bold text-gray-800"
+                        id="totalCategories"
+                      >
+                        0
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-folder stat-icon text-primary"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card stat-card card-success">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col">
+                      <div
+                        class="text-xs font-weight-bold text-success text-uppercase mb-1"
+                      >
+                        Total Items
+                      </div>
+                      <div
+                        class="h5 mb-0 font-weight-bold text-gray-800"
+                        id="totalItems"
+                      >
+                        0
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-box stat-icon text-success"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card stat-card card-info">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col">
+                      <div
+                        class="text-xs font-weight-bold text-info text-uppercase mb-1"
+                      >
+                        Total Value
+                      </div>
+                      <div
+                        class="h5 mb-0 font-weight-bold text-gray-800"
+                        id="totalValue"
+                      >
+                        Rp 0
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-dollar-sign stat-icon text-info"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card stat-card card-warning">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col">
+                      <div
+                        class="text-xs font-weight-bold text-warning text-uppercase mb-1"
+                      >
+                        Active Categories
+                      </div>
+                      <div
+                        class="h5 mb-0 font-weight-bold text-gray-800"
+                        id="activeCategories"
+                      >
+                        0
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <i
+                        class="fas fa-clipboard-list stat-icon text-warning"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Items -->
+          <div class="table-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0">Recent Items</h5>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total Value</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center">
+                      <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories Page -->
+        <div id="categoriesPage" class="d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Categories Management</h1>
+            <button
+              class="btn btn-primary btn-custom"
+              data-bs-toggle="modal"
+              data-bs-target="#categoryModal"
+            >
+              <i class="fas fa-plus me-2"></i>Add Category
+            </button>
+          </div>
+
+          <div id="categoriesList"></div>
+        </div>
+
+        <!-- Items Page -->
+        <div id="itemsPage" class="d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Items Management</h1>
+            <button
+              class="btn btn-primary btn-custom"
+              data-bs-toggle="modal"
+              data-bs-target="#itemModal"
+            >
+              <i class="fas fa-plus me-2"></i>Add Item
+            </button>
+          </div>
+
+          <div class="table-container">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total Value</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsManagementTableBody">
+                  <tr>
+                    <td colspan="7" class="text-center">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-folder me-2"></i>
+              <span id="categoryModalTitle">Add Category</span>
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="categoryForm">
+              <input type="hidden" id="categoryId" />
+              <div class="mb-3">
+                <label for="categoryName" class="form-label"
+                  >Category Name</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="categoryName"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="categoryDescription" class="form-label"
+                  >Description</label
+                >
+                <textarea
+                  class="form-control"
+                  id="categoryDescription"
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="mb-3">
+                <label for="categoryColor" class="form-label">Color</label>
+                <input
+                  type="color"
+                  class="form-control form-control-color"
+                  id="categoryColor"
+                  value="#4e73df"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button type="button" class="btn btn-primary" id="saveCategoryBtn">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item Modal -->
+    <div class="modal fade" id="itemModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-box me-2"></i>
+              <span id="itemModalTitle">Add Item</span>
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="itemForm">
+              <input type="hidden" id="itemId" />
+              <div class="mb-3">
+                <label for="itemName" class="form-label">Item Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="itemName"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="itemDescription" class="form-label"
+                  >Description</label
+                >
+                <textarea
+                  class="form-control"
+                  id="itemDescription"
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="mb-3">
+                <label for="itemCategory" class="form-label">Category</label>
+                <select class="form-select" id="itemCategory" required>
+                  <option value="">Select Category</option>
+                </select>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="itemQuantity" class="form-label">Quantity</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="itemQuantity"
+                    required
+                    min="0"
+                  />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="itemPrice" class="form-label">Price (Rp)</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="itemPrice"
+                    required
+                    min="0"
+                  />
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button type="button" class="btn btn-primary" id="saveItemBtn">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main Application Script -->
+    <script>
+      // API Configuration
+      const API_URL = "http://localhost:5006/api";
+
+      // Get auth token
+      function getAuthToken() {
+        return localStorage.getItem("auth_token");
+      }
+
+      // Check if logged in
+      function isLoggedIn() {
+        return !!getAuthToken();
+      }
+
+      // Redirect if not logged in
+      function requireAuth() {
+        if (!isLoggedIn()) {
+          window.location.href = "login.html";
+        }
+      }
+
+      // Format currency
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        }).format(amount);
+      }
+
+      // App Data
+      let appData = {
+        user: null,
+        categories: [],
+        items: [],
+        stats: {},
+      };
+
+      // API Request Function
+      async function apiRequest(endpoint, options = {}) {
+        const token = getAuthToken();
+
+        const defaultHeaders = {
+          "Content-Type": "application/json",
+        };
+
+        if (token) {
+          defaultHeaders["x-auth-token"] = token;
+        }
+
+        const config = {
+          ...options,
+          headers: {
+            ...defaultHeaders,
+            ...options.headers,
+          },
+        };
+
+        try {
+          const response = await fetch(`${API_URL}${endpoint}`, config);
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.msg || data.message || "Something went wrong");
+          }
+
+          return data;
+        } catch (error) {
+          console.error("API Error:", error);
+          throw error;
+        }
+      }
+
+      // Load Bootstrap Data
+      async function loadBootstrapData() {
+        try {
+          console.log("Loading bootstrap data...");
+          const response = await apiRequest("/bootstrap");
+
+          if (response.success) {
+            appData = response.data;
+            console.log("Bootstrap data loaded:", appData);
+            updateDashboard();
+            return appData;
+          } else {
+            throw new Error("Failed to load bootstrap data");
+          }
+        } catch (error) {
+          console.error("Bootstrap error:", error);
+
+          if (
+            error.message.includes("token") ||
+            error.message.includes("authorization")
+          ) {
+            localStorage.removeItem("auth_token");
+            window.location.href = "login.html";
+          } else {
+            alert("Failed to load data: " + error.message);
+          }
+        }
+      }
+
+      // Update Dashboard
+      function updateDashboard() {
+        updateUserInfo();
+        updateStatistics();
+        updateCategoriesList();
+        updateItemsTable();
+      }
+
+      // Update User Info
+      function updateUserInfo() {
+        const userElements = document.querySelectorAll(
+          ".user-name, [data-user-name]",
+        );
+        userElements.forEach((el) => {
+          el.textContent = appData.user?.username || "User";
+        });
+      }
+
+      // Update Statistics
+      function updateStatistics() {
+        const stats = appData.stats;
+
+        const totalCategoriesEl = document.getElementById("totalCategories");
+        if (totalCategoriesEl)
+          totalCategoriesEl.textContent = stats.totalCategories || 0;
+
+        const totalItemsEl = document.getElementById("totalItems");
+        if (totalItemsEl) totalItemsEl.textContent = stats.totalItems || 0;
+
+        const totalValueEl = document.getElementById("totalValue");
+        if (totalValueEl)
+          totalValueEl.textContent = formatCurrency(stats.totalValue || 0);
+
+        const activeCategoriesEl = document.getElementById("activeCategories");
+        if (activeCategoriesEl)
+          activeCategoriesEl.textContent = stats.activeCategories || 0;
+      }
+
+      // Update Categories List
+      function updateCategoriesList() {
+        const categoriesContainer = document.getElementById("categoriesList");
+        if (!categoriesContainer) return;
+
+        if (appData.categories.length === 0) {
+          categoriesContainer.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No categories found. Create your first category!
+                    </div>
+                `;
+          return;
+        }
+
+        let html = '<div class="row">';
+
+        appData.categories.forEach((category) => {
+          html += `
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card category-card" style="border-left: 4px solid ${category.color};">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="card-title mb-1">${category.name}</h5>
+                                        <p class="card-text text-muted small mb-0">${category.description || "No description"}</p>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">${category.itemCount || 0}</span>
+                                </div>
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-warning me-1" onclick="editCategory('${category._id}')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteCategory('${category._id}')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        });
+
+        html += "</div>";
+        categoriesContainer.innerHTML = html;
+      }
+
+      // Update Items Table
+      function updateItemsTable() {
+        const tableBody = document.getElementById("itemsTableBody");
+        if (!tableBody) return;
+
+        if (appData.items.length === 0) {
+          tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No items found. Add your first item!</p>
+                        </td>
+                    </tr>
+                `;
+          return;
+        }
+
+        let html = "";
+
+        appData.items.forEach((item, index) => {
+          const totalValue = item.quantity * item.price;
+          const categoryName = item.categoryId?.name || "Uncategorized";
+          const categoryColor = item.categoryId?.color || "#6c757d";
+
+          html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>
+                            <strong>${item.name}</strong>
+                            ${item.description ? `<br><small class="text-muted">${item.description}</small>` : ""}
+                        </td>
+                        <td>
+                            <span class="badge" style="background-color: ${categoryColor};">
+                                ${categoryName}
+                            </span>
+                        </td>
+                        <td class="text-end">${item.quantity}</td>
+                        <td class="text-end">${formatCurrency(item.price)}</td>
+                        <td class="text-end"><strong>${formatCurrency(totalValue)}</strong></td>
+                    </tr>
+                `;
+        });
+
+        tableBody.innerHTML = html;
+      }
+
+      // Update Items Management Table
+      function updateItemsManagementTable() {
+        const tbody = document.getElementById("itemsManagementTableBody");
+        if (!tbody) return;
+
+        if (appData.items.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="text-center">No items found</td></tr>';
+          return;
+        }
+
+        let html = "";
+        appData.items.forEach((item, index) => {
+          const totalValue = item.quantity * item.price;
+          const categoryName = item.categoryId?.name || "Uncategorized";
+          const categoryColor = item.categoryId?.color || "#6c757d";
+
+          html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>
+                            <strong>${item.name}</strong>
+                            ${item.description ? `<br><small class="text-muted">${item.description}</small>` : ""}
+                        </td>
+                        <td><span class="badge" style="background-color: ${categoryColor};">${categoryName}</span></td>
+                        <td>${item.quantity}</td>
+                        <td>${formatCurrency(item.price)}</td>
+                        <td><strong>${formatCurrency(totalValue)}</strong></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editItem('${item._id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteItem('${item._id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+        });
+
+        tbody.innerHTML = html;
+      }
+
+      // Load category options for item form
+      function loadCategoryOptions() {
+        const select = document.getElementById("itemCategory");
+        if (!select) return;
+
+        select.innerHTML = '<option value="">Select Category</option>';
+
+        appData.categories.forEach((cat) => {
+          select.innerHTML += `<option value="${cat._id}">${cat.name}</option>`;
+        });
+      }
+
+      // Load Categories Page
+      async function loadCategoriesPage() {
+        const categoriesList = document.getElementById("categoriesList");
+        categoriesList.innerHTML =
+          '<div class="text-center"><div class="spinner-border text-primary" role="status"></div></div>';
+
+        try {
+          await loadBootstrapData();
+          updateCategoriesList();
+        } catch (error) {
+          categoriesList.innerHTML =
+            '<div class="alert alert-danger">Failed to load categories</div>';
+        }
+      }
+
+      // Load Items Management Page
+      async function loadItemsPage() {
+        const tbody = document.getElementById("itemsManagementTableBody");
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="text-center">Loading...</td></tr>';
+
+        try {
+          await loadBootstrapData();
+          updateItemsManagementTable();
+          loadCategoryOptions();
+        } catch (error) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="text-center text-danger">Failed to load items</td></tr>';
+        }
+      }
+
+      // Edit Category
+      async function editCategory(id) {
+        const category = appData.categories.find((c) => c._id === id);
+        if (!category) return;
+
+        document.getElementById("categoryId").value = category._id;
+        document.getElementById("categoryName").value = category.name;
+        document.getElementById("categoryDescription").value =
+          category.description || "";
+        document.getElementById("categoryColor").value =
+          category.color || "#4e73df";
+        document.getElementById("categoryModalTitle").textContent =
+          "Edit Category";
+
+        new bootstrap.Modal(document.getElementById("categoryModal")).show();
+      }
+
+      // Delete Category
+      async function deleteCategory(id) {
+        if (!confirm("Are you sure you want to delete this category?")) return;
+
+        try {
+          await apiRequest(`/categories/${id}`, { method: "DELETE" });
+          await loadBootstrapData();
+          updateCategoriesList();
+          alert("Category deleted successfully");
+        } catch (error) {
+          alert("Failed to delete category: " + error.message);
+        }
+      }
+
+      // Edit Item
+      async function editItem(id) {
+        const item = appData.items.find((i) => i._id === id);
+        if (!item) return;
+
+        document.getElementById("itemId").value = item._id;
+        document.getElementById("itemName").value = item.name;
+        document.getElementById("itemDescription").value =
+          item.description || "";
+        document.getElementById("itemCategory").value =
+          item.categoryId?._id || "";
+        document.getElementById("itemQuantity").value = item.quantity;
+        document.getElementById("itemPrice").value = item.price;
+        document.getElementById("itemModalTitle").textContent = "Edit Item";
+
+        new bootstrap.Modal(document.getElementById("itemModal")).show();
+      }
+
+      // Delete Item
+      async function deleteItem(id) {
+        if (!confirm("Are you sure you want to delete this item?")) return;
+
+        try {
+          await apiRequest(`/items/${id}`, { method: "DELETE" });
+          await loadBootstrapData();
+          loadItemsPage();
+          alert("Item deleted successfully");
+        } catch (error) {
+          alert("Failed to delete item: " + error.message);
+        }
+      }
+
+      // Save Category
+      document
+        .getElementById("saveCategoryBtn")
+        .addEventListener("click", async () => {
+          const id = document.getElementById("categoryId").value;
+          const name = document.getElementById("categoryName").value;
+          const description = document.getElementById(
+            "categoryDescription",
+          ).value;
+          const color = document.getElementById("categoryColor").value;
+
+          if (!name) {
+            alert("Please enter category name");
+            return;
+          }
+
+          try {
+            if (id) {
+              await apiRequest(`/categories/${id}`, {
+                method: "PUT",
+                body: JSON.stringify({ name, description, color }),
+              });
+            } else {
+              await apiRequest("/categories", {
+                method: "POST",
+                body: JSON.stringify({ name, description, color }),
+              });
+            }
+
+            await loadBootstrapData();
+            bootstrap.Modal.getInstance(
+              document.getElementById("categoryModal"),
+            ).hide();
+            document.getElementById("categoryForm").reset();
+            document.getElementById("categoryId").value = "";
+            loadCategoriesPage();
+            alert("Category saved successfully");
+          } catch (error) {
+            alert("Failed to save category: " + error.message);
+          }
+        });
+
+      // Save Item
+      document
+        .getElementById("saveItemBtn")
+        .addEventListener("click", async () => {
+          const id = document.getElementById("itemId").value;
+          const name = document.getElementById("itemName").value;
+          const description = document.getElementById("itemDescription").value;
+          const categoryId = document.getElementById("itemCategory").value;
+          const quantity = parseInt(
+            document.getElementById("itemQuantity").value,
+          );
+          const price = parseInt(document.getElementById("itemPrice").value);
+
+          if (!name || !categoryId || isNaN(quantity) || isNaN(price)) {
+            alert("Please fill all required fields");
+            return;
+          }
+
+          try {
+            if (id) {
+              await apiRequest(`/items/${id}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                  name,
+                  description,
+                  categoryId,
+                  quantity,
+                  price,
+                }),
+              });
+            } else {
+              await apiRequest("/items", {
+                method: "POST",
+                body: JSON.stringify({
+                  name,
+                  description,
+                  categoryId,
+                  quantity,
+                  price,
+                }),
+              });
+            }
+
+            await loadBootstrapData();
+            bootstrap.Modal.getInstance(
+              document.getElementById("itemModal"),
+            ).hide();
+            document.getElementById("itemForm").reset();
+            document.getElementById("itemId").value = "";
+            loadItemsPage();
+            alert("Item saved successfully");
+          } catch (error) {
+            alert("Failed to save item: " + error.message);
+          }
+        });
+
+      // Sidebar Toggle
+      document.getElementById("sidebarToggle").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("toggled");
+        document.getElementById("content-wrapper").classList.toggle("expanded");
+      });
+
+      // Page Navigation
+      document.querySelectorAll(".nav-item[data-page]").forEach((item) => {
+        item.addEventListener("click", function () {
+          const page = this.dataset.page;
+
+          // Update active state
+          document
+            .querySelectorAll(".nav-item")
+            .forEach((nav) => nav.classList.remove("active"));
+          this.classList.add("active");
+
+          // Show/hide pages
+          document.getElementById("overviewPage").classList.add("d-none");
+          document.getElementById("categoriesPage").classList.add("d-none");
+          document.getElementById("itemsPage").classList.add("d-none");
+
+          if (page === "overview") {
+            document.getElementById("overviewPage").classList.remove("d-none");
+          } else if (page === "categories") {
+            document
+              .getElementById("categoriesPage")
+              .classList.remove("d-none");
+            loadCategoriesPage();
+          } else if (page === "items") {
+            document.getElementById("itemsPage").classList.remove("d-none");
+            loadItemsPage();
+          }
+        });
+      });
+
+      // Logout
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        if (confirm("Are you sure you want to logout?")) {
+          localStorage.removeItem("auth_token");
+          window.location.href = "login.html";
+        }
+      });
+
+      // Reset modals when closed
+      document
+        .getElementById("categoryModal")
+        .addEventListener("hidden.bs.modal", () => {
+          document.getElementById("categoryForm").reset();
+          document.getElementById("categoryId").value = "";
+          document.getElementById("categoryModalTitle").textContent =
+            "Add Category";
+        });
+
+      document
+        .getElementById("itemModal")
+        .addEventListener("hidden.bs.modal", () => {
+          document.getElementById("itemForm").reset();
+          document.getElementById("itemId").value = "";
+          document.getElementById("itemModalTitle").textContent = "Add Item";
+        });
+
+      // Initialize Dashboard
+      document.addEventListener("DOMContentLoaded", async function () {
+        requireAuth();
+
+        const mainContent = document.getElementById("mainContent");
+        if (mainContent) {
+          mainContent.innerHTML = `
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3 text-muted">Loading your data...</p>
+                    </div>
+                `;
+        }
+
+        await loadBootstrapData();
+
+        if (mainContent) {
+          mainContent.innerHTML = "";
+        }
+
+        // Show overview page by default
+        document.getElementById("overviewPage").classList.remove("d-none");
+
+        console.log("Dashboard initialized successfully");
+      });
+    </script>
+  </body>
+</html>
